@@ -109,12 +109,12 @@ function validar(id){var v=function(x){return document.getElementById(x+'-'+id)}
   var b=v('b');if(b)b.disabled=!sel.value||(dv&&!sm&&!pc);
   if(b&&dv&&!sm&&!pc)b.title='Escolha uma opção de divulgação';}
 
-function publicar(id){var v=function(x){return document.getElementById(x+'-'+id)};var b=v('b');b.disabled=true;b.textContent='Enviando…';
+function publicar(id){var v=function(x){return document.getElementById(x+'-'+id)};var b=v('b');b.disabled=true;b.innerHTML='Enviando… <span class="en" style="color:#000">Sending…</span>';v('st').innerHTML='';
   var dv=v('dv').checked;
   api('/api/publicar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,titulo:v('t').value,privacy_level:v('p').value,
     disable_comment:!v('cm').checked,disable_duet:!v('du').checked,disable_stitch:!v('co').checked,
     brand_organic_toggle:dv&&v('sm').checked,brand_content_toggle:dv&&v('pc').checked})})
-  .then(function(r){if(r.erro){v('st').innerHTML='<span class="erro">'+esc(r.erro)+'</span>';b.disabled=false;b.textContent='Publicar no TikTok';return}
+  .then(function(r){if(r.erro){v('st').innerHTML='<span class="erro">'+esc(r.erro)+'</span>';b.disabled=false;b.innerHTML='Publicar no TikTok <span class="en" style="color:#000">Post to TikTok</span>';return}
     v('st').innerHTML='<span class="ok">Enviado ao TikTok.</span> Pode levar alguns minutos para aparecer no perfil. <span class="en">Sent. It may take a few minutes for the video to appear on your profile.</span>';b.style.display='none';acompanhar(id,0);});}
 function rotulo(it){var s=it.status_tiktok||'';
   if(it.estado==='publicado')return '<span class="ok">Publicado no TikTok ✓</span> <span class="en">Posted</span>';
