@@ -124,11 +124,42 @@ function acompanhar(id,n){setTimeout(function(){api('/api/status/'+id).then(func
   if(it.estado!=='publicado'&&it.estado!=='falhou'&&n<40)acompanhar(id,n+1)})},n?6000:3000)}
 function tirar(id){api('/api/fila/'+id,{method:'DELETE'}).then(carregar)}
 
+// Publicar todos de uma vez (decisão do Washington, 16/12/2026): um toque por dia.
+// Regras do TikTok mantidas: "quem pode ver" sem escolha pronta, prévia de cada vídeo abaixo e confirmação de música.
+function prontos(itens){var cr=(CONTA&&CONTA.criador)||{};return itens.filter(function(it){return it.estado==='na_fila'&&!(cr.max_video_post_duration_sec&&it.duracao>cr.max_video_post_duration_sec)})}
+function lembrar(n){try{return localStorage.getItem('tt_'+n)==='1'}catch(e){return false}}
+function blocoTodos(itens){var lista=prontos(itens);if(!lista.length)return '';var cr=(CONTA&&CONTA.criador)||{};
+  var opc=(cr.privacy_level_options||[]).map(function(o){return '<option value="'+o+'">'+(NOMES[o]||o)+'</option>'}).join('');
+  function cx(n,t,en,desl){return '<label class="'+(desl?'desl':'')+'"><input type="checkbox" id="todos-'+n+'"'+(desl?' disabled':(lembrar(n)?' checked':''))+'> '+t+' <span class="en">'+en+'</span></label>'}
+  var mus='<a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">Confirmação de Uso de Música (Music Usage Confirmation)</a>';
+  return '<div class="caixa" id="todos"><b style="font-size:17px">'+lista.length+' vídeo'+(lista.length>1?'s':'')+' pronto'+(lista.length>1?'s':'')+' para o TikTok</b>'+
+   '<p class="dica">Confira as prévias abaixo. Para publicar todos de uma vez, escolha quem pode ver e toque no botão. <span class="en">Review the previews below, choose who can view and post all.</span></p>'+
+   '<label class="campo">Quem pode ver estes vídeos <span class="en">Who can view these videos</span></label>'+
+   '<select id="todos-p" onchange="validarTodos()"><option value="" selected disabled>Escolha… (Select)</option>'+opc+'</select>'+
+   '<label class="campo">Permitir que as pessoas <span class="en">Allow users to</span></label><div class="marcas">'+
+   cx('cm','Comentem','Comment',cr.comment_disabled)+cx('du','Façam dueto','Duet',cr.duet_disabled)+cx('co','Façam costura','Stitch',cr.stitch_disabled)+'</div>'+
+   '<p class="dica">Sem divulgação comercial. Vídeo de marca ou parceria paga: publique pelo cartão dele. <span class="en">No commercial disclosure; for branded content use the video card.</span></p>'+
+   '<p class="decl">Ao publicar, você concorda com a '+mus+' do TikTok.<span class="en">By posting, you agree to TikTok\'s Music Usage Confirmation.</span></p>'+
+   '<button class="botao" id="todos-b" disabled onclick="publicarTodos()">Publicar todos no TikTok <span class="en" style="color:#000">Post all to TikTok</span></button>'+
+   '<div class="estado" id="todos-st"></div></div>';}
+function validarTodos(){var b=document.getElementById('todos-b');if(b)b.disabled=!document.getElementById('todos-p').value}
+function publicarTodos(){var g=function(x){return document.getElementById('todos-'+x)};var b=g('b');b.disabled=true;
+  var priv=g('p').value,cm=g('cm').checked,du=g('du').checked,co=g('co').checked;
+  try{localStorage.setItem('tt_cm',cm?'1':'0');localStorage.setItem('tt_du',du?'1':'0');localStorage.setItem('tt_co',co?'1':'0')}catch(e){}
+  api('/api/fila').then(function(f){var lista=prontos((f&&f.itens)||[]);var i=0,ok=0,erros=[];
+    function prox(){if(i>=lista.length){g('st').innerHTML='<span class="ok">'+ok+' enviado'+(ok!==1?'s':'')+' ao TikTok.</span>'+(erros.length?'<br><span class="erro">'+erros.map(esc).join('<br>')+'</span>':'');setTimeout(carregar,4000);return}
+      var it=lista[i++];var t=document.getElementById('t-'+it.id);g('st').innerHTML='Enviando '+i+' de '+lista.length+'…';
+      api('/api/publicar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:it.id,titulo:t?t.value:it.titulo,privacy_level:priv,
+        disable_comment:!cm,disable_duet:!du,disable_stitch:!co,brand_organic_toggle:false,brand_content_toggle:false})})
+      .then(function(r){if(r.erro)erros.push((it.titulo||'').slice(0,50)+': '+r.erro);else ok++;prox()})
+      .catch(function(e){erros.push((it.titulo||'').slice(0,50)+': '+e);prox()});}
+    prox();});}
+
 function carregar(){if(!CHAVE){mostrarConta({});document.getElementById('fila').innerHTML='';return}
   api('/api/conta').then(function(c){CONTA=c;mostrarConta(c);return api('/api/fila')}).then(function(f){var el=document.getElementById('fila');var itens=(f&&f.itens)||[];
     if(!CONTA||!CONTA.conectado){el.innerHTML='<p class="vazio">Conecte a conta para ver os vídeos.<span class="en">Connect your account to see the videos.</span></p>';return}
     if(!itens.length){el.innerHTML='<p class="vazio">Nenhum vídeo na fila agora.<span class="en">No videos in the queue.</span></p>';return}
-    el.innerHTML=itens.map(cartao).join('');itens.forEach(function(it){if(it.estado==='na_fila')validar(it.id);else if(it.estado==='enviado')acompanhar(it.id,1)});
+    el.innerHTML=blocoTodos(itens)+itens.map(cartao).join('');itens.forEach(function(it){if(it.estado==='na_fila')validar(it.id);else if(it.estado==='enviado')acompanhar(it.id,1)});
   }).catch(function(e){document.getElementById('conta').innerHTML='<p class="erro">Não foi possível falar com o robô: '+esc(e)+'</p>'});}
 carregar();
 </script></body></html>
