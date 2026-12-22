@@ -35,7 +35,11 @@
         pe.appendChild(el("div", "font-size:16px;line-height:1.45;color:#222;margin-bottom:12px", c.texto));
         var botao = "flex:1 1 auto;text-align:center;font-weight:600;font-size:13px;line-height:1.2;padding:9px 8px;border-radius:8px;white-space:nowrap;box-sizing:border-box;";
         var linha = el("div", "display:flex;gap:8px");
-        linha.appendChild(link(botao + "border:1px solid #ccc;color:#444;background:#fff", "Ver no Instagram"));
+        if (c.whatsapp) {
+          var zap = el("a", botao + "border:1px solid #128c4a;color:#128c4a;background:#fff;text-decoration:none", "Clique no WhatsApp");
+          zap.href = "https://wa.me/" + c.whatsapp + "?text=" + encodeURIComponent("Olá! Vi sua propaganda no Araraquara News e queria mais informações. É esta aqui: " + c.link);
+          zap.target = "_blank"; zap.rel = "sponsored noopener"; linha.appendChild(zap);
+        } else linha.appendChild(link(botao + "border:1px solid #ccc;color:#444;background:#fff", "Ver no Instagram"));
         var vende = el("a", botao + "border:1px solid #dc1e26;background:#dc1e26;color:#fff;text-decoration:none", "Divulgue sua loja");
         vende.href = "https://wa.me/5516997907987?text=" + encodeURIComponent("Olá! Vi o anúncio no Araraquara News e quero divulgar minha loja.");
         vende.target = "_blank"; vende.rel = "noopener"; linha.appendChild(vende);
