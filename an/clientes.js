@@ -1,6 +1,8 @@
 /* Araraquara News: rodízio de clientes no fim da matéria. Dados prontos pelo robô (galho "clientes"). Um cliente por página aberta. */
 (function () {
   if (window.__anClientes || location.pathname.indexOf("/noticia/") !== 0) return;
+  /* nada de anúncio em página de falecimento */
+  if (/faleciment|falece|com-pesar|se-despede|nos-despedimos|velorio|sepultamento/.test(location.pathname)) return;
   window.__anClientes = true;
   function pronto() {
     var texto = document.getElementById("content");
