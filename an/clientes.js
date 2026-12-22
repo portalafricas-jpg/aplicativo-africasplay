@@ -1,8 +1,6 @@
 /* Araraquara News: rodízio de clientes no fim da matéria. Dados prontos pelo robô (galho "clientes"). Um cliente por página aberta. */
 (function () {
   if (window.__anClientes || location.pathname.indexOf("/noticia/") !== 0) return;
-  /* nada de anúncio em página de falecimento */
-  if (/faleciment|falece|com-pesar|se-despede|nos-despedimos|velorio|sepultamento/.test(location.pathname)) return;
   window.__anClientes = true;
   /* busca os dados logo no começo, junto com a página */
   var dados = fetch("https://raw.githubusercontent.com/portalafricas-jpg/automacao-africas/clientes/clientes.json").then(function (r) { return r.json(); });
@@ -20,7 +18,7 @@
         function el(t, css, txt) { var x = document.createElement(t); x.style.cssText = css; if (txt) x.textContent = txt; return x; }
         function link(css, txt) { var a = el("a", css + ";text-decoration:none", txt); a.href = c.link; a.target = "_blank"; a.rel = "sponsored noopener"; return a; }
         var caixa = el("div", "max-width:480px;margin:32px auto;clear:both;font-family:inherit");
-        caixa.appendChild(el("div", "font-size:12px;letter-spacing:.5px;color:#777;margin-bottom:8px;text-transform:uppercase", "Publicidade · Parceiro do Araraquara News"));
+        caixa.appendChild(el("div", "font-size:12px;letter-spacing:.5px;color:#777;margin-bottom:8px;text-transform:uppercase", "Publicidade"));
         var cartao = el("div", "border:1px solid #ddd;border-radius:14px;overflow:hidden;background:#fff");
         var topo = link("display:flex;align-items:center;gap:12px;padding:12px;color:#111");
         var logo = el("img", "width:44px;height:44px;border-radius:50%;object-fit:cover;margin:0"); logo.src = c.logo; logo.alt = "";
@@ -35,10 +33,13 @@
         cartao.appendChild(foto);
         var pe = el("div", "padding:14px");
         pe.appendChild(el("div", "font-size:16px;line-height:1.45;color:#222;margin-bottom:12px", c.texto));
-        pe.appendChild(link("display:block;border:2px solid #dc1e26;color:#dc1e26;text-align:center;font-weight:700;padding:11px;border-radius:10px;font-size:16px", "Ver no Instagram"));
-        var vende = el("a", "display:block;background:#dc1e26;color:#fff;text-align:center;font-weight:700;padding:13px;border-radius:10px;font-size:16px;margin-top:10px;text-decoration:none", "Divulgue sua loja aqui");
+        var botao = "flex:1 1 auto;text-align:center;font-weight:600;font-size:13px;line-height:1.2;padding:9px 8px;border-radius:8px;white-space:nowrap;box-sizing:border-box;";
+        var linha = el("div", "display:flex;gap:8px");
+        linha.appendChild(link(botao + "border:1px solid #ccc;color:#444;background:#fff", "Ver no Instagram"));
+        var vende = el("a", botao + "border:1px solid #dc1e26;background:#dc1e26;color:#fff;text-decoration:none", "Divulgue sua loja");
         vende.href = "https://wa.me/5516997907987?text=" + encodeURIComponent("Olá! Vi o anúncio no Araraquara News e quero divulgar minha loja.");
-        vende.target = "_blank"; vende.rel = "noopener"; pe.appendChild(vende);
+        vende.target = "_blank"; vende.rel = "noopener"; linha.appendChild(vende);
+        pe.appendChild(linha);
         cartao.appendChild(pe); caixa.appendChild(cartao);
         img.onerror = function () { caixa.remove(); };
         texto.appendChild(caixa);
