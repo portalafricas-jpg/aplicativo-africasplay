@@ -33,9 +33,9 @@
         cartao.appendChild(foto);
         var pe = el("div", "padding:14px");
         pe.appendChild(el("div", "font-size:16px;line-height:1.45;color:#222;margin-bottom:12px", c.texto));
-        var botao = "flex:1 1 auto;text-align:center;font-weight:600;font-size:13px;line-height:1.2;padding:9px 8px;border-radius:8px;white-space:nowrap;box-sizing:border-box;";
+        var botao = "flex:1 1 auto;text-align:center;font-weight:600;font-size:13px;line-height:1.2;padding:9px 4px;border-radius:8px;white-space:nowrap;box-sizing:border-box;";
         var linha = el("div", "display:flex;gap:8px");
-        if (c.whatsapp) {
+        if (c.whatsapp) { linha.style.gap = "6px";
           var zap = el("a", botao + "border:1px solid #128c4a;color:#128c4a;background:#fff;text-decoration:none", "Clique no WhatsApp");
           zap.href = "https://wa.me/" + c.whatsapp + "?text=" + encodeURIComponent("Olá! Vi sua propaganda no Araraquara News e queria mais informações. É esta aqui: " + c.link);
           zap.target = "_blank"; zap.rel = "sponsored noopener"; linha.appendChild(zap);
