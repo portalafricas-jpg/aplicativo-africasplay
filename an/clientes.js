@@ -37,7 +37,8 @@
         var linha = el("div", "display:flex;gap:8px");
         if (c.whatsapp) { linha.style.gap = "6px";
           var zap = el("a", botao + "border:1px solid #01a340;color:#fff;background:#01a340;text-decoration:none", "Fale no WhatsApp");
-          zap.href = "https://wa.me/" + c.whatsapp + "?text=" + encodeURIComponent("Olá! Vi sua propaganda no Araraquara News e queria mais informações. É esta aqui: " + c.link);
+          /* 23/12/2026: o clique passa pelo worker clique-an (grava e avisa por e-mail) e segue para o WhatsApp do cliente */
+          zap.href = "https://clique-an.africasplay.workers.dev/?w=" + encodeURIComponent(c.whatsapp) + "&c=" + encodeURIComponent(c.nome) + "&u=" + encodeURIComponent(c.usuario) + "&p=" + encodeURIComponent(c.link) + "&t=" + encodeURIComponent("Olá! Vi sua propaganda no Araraquara News e queria mais informações. É esta aqui: " + c.link);
           zap.target = "_blank"; zap.rel = "sponsored noopener"; linha.appendChild(zap);
         } else linha.appendChild(link(botao + "border:1px solid #ccc;color:#444;background:#fff", "Ver no Instagram"));
         var vende = el("a", botao + "border:1px solid #dc1e26;background:#dc1e26;color:#fff;text-decoration:none", "Divulgue sua loja");
